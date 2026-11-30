@@ -5,16 +5,30 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
 
   # 2. Docker image updates
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    # Stay on the current Go minor. A minor upgrade also needs CI changes.
+    ignore:
+      - dependency-name: "golang"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
+    # Go patch releases carry security fixes. Skip the cooldown for them.
+    cooldown:
+      default-days: 7
+      exclude:
+        - "golang"
 
   # 3. GitHub Actions updates
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
-      
+    cooldown:
+      default-days: 7
